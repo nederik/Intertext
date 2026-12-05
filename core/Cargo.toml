@@ -1,0 +1,9 @@
+[package]
+name = "intertext-core"
+version.workspace = true
+edition.workspace = true
+description = "Intertext core: project model, dialogue runtime, export, layout"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true

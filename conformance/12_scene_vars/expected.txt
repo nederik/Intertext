@@ -1,0 +1,22 @@
+START shop
+LINE |Shop: gold 10, haggles 0, calm
+CHOICES Haggle|Leave
+PICK 0
+LINE |Shop: gold 9, haggles 1, annoyed
+CHOICES Haggle|Leave
+PICK 0
+LINE |Shop: gold 8, haggles 2, annoyed
+CHOICES Haggle|Leave
+PICK 1
+END
+START side
+LINE |Side: gold 8
+END
+START shop
+LINE |Shop: gold 8, haggles 0, calm
+CHOICES Haggle|Leave
+PICK 0
+LINE |Shop: gold 7, haggles 1, annoyed
+CHOICES Haggle|Leave
+PICK 1
+END

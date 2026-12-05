@@ -1,0 +1,25 @@
+LINE |Hub, total 0
+CHOICES Talk|Leave
+PICK 0
+LINE |Asked 0
+CHOICES Ask|Bye
+PICK 0
+LINE |Asked 1
+CHOICES Ask|Bye
+PICK 0
+LINE |Asked 2
+CHOICES Ask|Bye
+PICK 1
+LINE |Hub, total 2
+CHOICES Talk|Leave
+PICK 0
+LINE |Asked 0
+CHOICES Ask|Bye
+PICK 0
+LINE |Asked 1
+CHOICES Ask|Bye
+PICK 1
+LINE |Hub, total 3
+CHOICES Talk|Leave
+PICK 1
+END

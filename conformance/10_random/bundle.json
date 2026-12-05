@@ -1,0 +1,39 @@
+{
+  "manifest": { "generator": "Intertext", "schema": 1, "start": "hub",
+    "variables": [ { "name": "w", "value": {"int": 3} } ],
+    "lists": [], "gameFunctions": [], "files": [] },
+  "nodes": [
+    { "id": "n_hub", "name": "hub", "type": "block",
+      "lines": [ { "text": [ {"t":"text","v":"Hub"} ] } ],
+      "choices": [
+        { "id": "c1", "shown": [ {"t":"text","v":"Plain"} ], "sticky": true, "to": "n_plain" },
+        { "id": "c2", "shown": [ {"t":"text","v":"NoRepeat"} ], "sticky": true, "to": "n_nr" },
+        { "id": "c3", "shown": [ {"t":"text","v":"Zero"} ], "sticky": true, "to": "n_zero" },
+        { "id": "c4", "shown": [ {"t":"text","v":"Only"} ], "sticky": true, "to": "n_only" },
+        { "id": "c5", "shown": [ {"t":"text","v":"Stop"} ], "sticky": true, "to": null }
+      ] },
+    { "id": "n_plain", "name": "plain", "type": "random", "branches": [
+      { "weight": {"lit": {"int": 1}}, "to": "n_a" },
+      { "weight": {"bin": "*", "a": {"var": "w"}, "b": {"lit": {"int": 2}}}, "to": "n_b" },
+      { "weight": {"lit": {"float": 2.7}}, "to": "n_c" },
+      { "weight": {"lit": {"int": -5}}, "to": "n_d" },
+      { "weight": {"lit": {"str": "x"}}, "to": "n_d" }
+    ] },
+    { "id": "n_nr", "name": "nr", "type": "random", "noRepeat": true, "branches": [
+      { "weight": {"lit": {"int": 1}}, "to": "n_a" },
+      { "weight": {"lit": {"int": 1}}, "to": "n_b" }
+    ] },
+    { "id": "n_zero", "name": "zero", "type": "random", "branches": [
+      { "weight": {"lit": {"int": 0}}, "to": "n_c" },
+      { "weight": {"lit": {"int": -1}}, "to": "n_a" }
+    ] },
+    { "id": "n_only", "name": "only", "type": "random", "noRepeat": true, "branches": [
+      { "weight": {"lit": {"int": 4}}, "to": "n_d" },
+      { "weight": {"lit": {"int": 0}}, "to": "n_a" }
+    ] },
+    { "id": "n_a", "name": "a", "type": "block", "next": "n_hub", "lines": [ { "text": [ {"t":"text","v":"A"} ] } ] },
+    { "id": "n_b", "name": "b", "type": "block", "next": "n_hub", "lines": [ { "text": [ {"t":"text","v":"B"} ] } ] },
+    { "id": "n_c", "name": "c", "type": "block", "next": "n_hub", "lines": [ { "text": [ {"t":"text","v":"C"} ] } ] },
+    { "id": "n_d", "name": "d", "type": "block", "next": "n_hub", "lines": [ { "text": [ {"t":"text","v":"D"} ] } ] }
+  ]
+}

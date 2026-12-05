@@ -1,0 +1,2 @@
+LINE |Before.
+ERROR unknown variable missing

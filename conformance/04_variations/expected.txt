@@ -1,0 +1,31 @@
+LINE |One two.
+LINE mira|Welcome.
+LINE |A
+LINE |First time.
+LINE |Card: Spades
+LINE |It is 23:00. Rain taps the glass.|sound:rain,light:warm
+LINE |die: 2
+CHOICES Again|Finish
+PICK 0
+LINE mira|You again?
+LINE |B
+LINE |Card: Diamonds
+LINE |It is 23:00. Rain taps the glass.|sound:rain,light:warm
+LINE |die: 1
+CHOICES Again|Finish
+PICK 0
+LINE mira|You don't even knock anymore.
+LINE |A
+LINE |Card: Diamonds
+LINE |It is 23:00. Rain taps the glass.|sound:rain,light:warm
+LINE |die: 1
+CHOICES Again|Finish
+PICK 0
+LINE mira|You don't even knock anymore.
+LINE |B
+LINE |Card: Spades
+LINE |It is 23:00. Rain taps the glass.|sound:rain,light:warm
+LINE |die: 3
+CHOICES Again|Finish
+PICK 1
+END

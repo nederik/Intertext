@@ -1,0 +1,32 @@
+{
+  "manifest": { "generator": "Intertext", "schema": 1, "start": "n_start",
+    "variables": [ { "name": "count", "value": {"int": 2} } ],
+    "lists": [],
+    "gameEvents": [
+      { "name": "play_sound", "params": [ {"name": "sound", "type": "str"} ], "wait": false },
+      { "name": "wait_seconds", "params": [ {"name": "seconds", "type": "float"} ], "wait": true },
+      { "name": "shake", "params": [ {"name": "strength", "type": "str"} ], "wait": false },
+      { "name": "note", "params": [ {"name": "n", "type": "int"} ], "wait": true }
+    ],
+    "files": [] },
+  "nodes": [
+    { "id": "n_start", "name": "start", "type": "block", "next": "n_ev",
+      "lines": [ { "text": [ {"t":"text","v":"Rain falls "} ], "glue": true } ] },
+    { "id": "n_ev", "name": "ev", "type": "event", "next": "n_after", "commands": [
+      { "name": "play_sound", "args": [ {"lit": {"str": "res://assets/audio/rain.ogg"}} ], "wait": false },
+      { "name": "wait_seconds", "args": [ {"lit": {"float": 1.5}} ], "wait": true },
+      { "name": "shake", "args": [ {"lit": {"str": "Light"}} ] }
+    ] },
+    { "id": "n_after", "name": "after", "type": "block",
+      "lines": [ { "text": [ {"t":"text","v":"After "}, {"t":"expr","e":{"var":"count"}}, {"t":"text","v":"."} ] } ],
+      "choices": [
+        { "id": "c1", "shown": [ {"t":"text","v":"Again"} ], "to": "n_ev2" },
+        { "id": "c2", "shown": [ {"t":"text","v":"Stop"} ], "to": null }
+      ] },
+    { "id": "n_ev2", "name": "ev2", "type": "event", "next": "n_done", "commands": [
+      { "name": "note", "args": [ {"bin": "+", "a": {"var": "count"}, "b": {"lit": {"int": 1}}} ], "wait": true }
+    ] },
+    { "id": "n_done", "name": "done", "type": "block",
+      "lines": [ { "text": [ {"t":"text","v":"Done, "}, {"t":"expr","e":{"visits":"n_ev2"}}, {"t":"text","v":" visit."} ] } ] }
+  ]
+}

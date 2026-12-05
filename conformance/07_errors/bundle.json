@@ -1,0 +1,7 @@
+{
+  "manifest": { "generator": "Intertext", "schema": 1, "start": "n_a", "variables": [], "lists": [], "gameFunctions": [], "files": [] },
+  "nodes": [
+    { "id": "n_a", "name": "a", "type": "block", "next": "n_b", "lines": [ { "text": [ {"t":"text","v":"Before."} ] } ] },
+    { "id": "n_b", "name": "b", "type": "block", "lines": [ { "text": [ {"t":"expr","e":{"var":"missing"}} ] } ] }
+  ]
+}

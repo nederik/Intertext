@@ -1,0 +1,5 @@
+{ "seed": 1, "runs": [
+  { "start": "shop", "picks": [0, 0, 1] },
+  { "start": "side", "picks": [] },
+  { "start": "shop", "picks": [0, 1] }
+] }

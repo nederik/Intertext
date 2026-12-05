@@ -1,0 +1,15 @@
+{
+  "manifest": { "generator": "Intertext", "schema": 1, "start": "n_room", "variables": [], "lists": [], "gameFunctions": [], "files": [] },
+  "nodes": [
+    { "id": "n_room", "name": "room", "type": "block", "includes": ["n_window"],
+      "lines": [ { "text": [ {"t":"text","v":"Room."} ] } ],
+      "choices": [ { "id": "c1", "shown": [ {"t":"text","v":"Look at the table."} ], "after": [ {"t":"text","v":"The table is empty."} ], "to": "@back" } ] },
+    { "id": "n_window", "name": "window", "type": "block",
+      "lines": [ { "text": [ {"t":"text","v":"This line never plays."} ] } ],
+      "choices": [
+        { "id": "w1", "shown": [ {"t":"text","v":"Look out the window."} ], "after": [ {"t":"text","v":"Rain."} ], "sticky": true, "to": "@back" },
+        { "id": "w2", "shown": [ {"t":"text","v":"Go out."} ], "to": "n_out" }
+      ] },
+    { "id": "n_out", "name": "outside", "type": "block", "lines": [ { "text": [ {"t":"text","v":"Outside."} ] } ] }
+  ]
+}

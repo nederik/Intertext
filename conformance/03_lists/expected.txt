@@ -1,0 +1,7 @@
+LINE |Bag: map, ticket
+LINE |2 true true
+LINE |key, lantern, ticket
+LINE |key ticket storm rainy
+LINE |clear, rainy, storm
+LINE |true true storm List: key, lantern, ticket
+END

@@ -1,0 +1,60 @@
+{
+  "manifest": { "generator": "Intertext", "schema": 1, "start": "n_start",
+    "variables": [
+      { "name": "trust", "value": {"int": 0} },
+      { "name": "pack", "value": {"int": 3} },
+      { "name": "next_node", "value": {"node": "n_after"} }
+    ],
+    "lists": [],
+    "gameFunctions": [ { "name": "roll_2d6", "params": [], "returns": "int" } ],
+    "files": [] },
+  "nodes": [
+    { "id": "n_start", "name": "start", "type": "block", "next": "n_call", "lines": [ { "text": [ {"t":"text","v":"Begin."} ] } ] },
+    { "id": "n_call", "name": "call_question", "type": "call", "target": "n_question", "args": [ {"lit": {"str": "Why are you out in this weather?"}} ], "next": "n_after_call" },
+    { "id": "n_question", "name": "question", "type": "block", "params": [ {"name": "prompt"} ],
+      "lines": [ { "speaker": {"kind":"char","id":"oren"}, "text": [ {"t":"expr","e":{"var":"prompt"}} ] } ],
+      "choices": [
+        { "id": "c1", "shown": [ {"t":"text","v":"Because nobody else is."} ], "to": "n_inc" },
+        { "id": "c2", "shown": [ {"t":"text","v":"Money."} ], "to": "n_ret" }
+      ] },
+    { "id": "n_inc", "name": "inc", "type": "set", "next": "n_ret", "ops": [ { "target": "trust", "op": "+=", "value": {"lit": {"int": 1}} } ] },
+    { "id": "n_ret", "name": "ret", "type": "return" },
+    { "id": "n_after_call", "name": "after_call", "type": "block", "next": "n_ref",
+      "lines": [ { "text": [ {"t":"text","v":"Trust "}, {"t":"expr","e":{"var":"trust"}}, {"t":"text","v":"."} ] } ] },
+    { "id": "n_ref", "name": "ref_call", "type": "call", "target": "n_cigs", "args": [ {"var": "pack"} ], "next": "n_pack" },
+    { "id": "n_cigs", "name": "cigarettes", "type": "block", "params": [ {"name": "amount", "ref": true} ], "next": "n_dec" },
+    { "id": "n_dec", "name": "dec", "type": "set", "next": "n_ret2", "ops": [ { "target": "amount", "op": "-=", "value": {"lit": {"int": 1}} } ] },
+    { "id": "n_ret2", "name": "ret2", "type": "return" },
+    { "id": "n_pack", "name": "show_pack", "type": "block", "next": "n_jump", "lines": [
+      { "text": [ {"t":"text","v":"Pack "}, {"t":"expr","e":{"var":"pack"}}, {"t":"text","v":"."} ] },
+      { "text": [ {"t":"text","v":"Card: "}, {"t":"expr","e":{"call":"fn_card","args":[{"lit":{"int":8}}]}} ] },
+      { "text": [ {"t":"text","v":"Total: "}, {"t":"expr","e":{"call":"fn_sum","args":[{"lit":{"int":4}}]}} ] },
+      { "text": [ {"t":"text","v":"Die: "}, {"t":"expr","e":{"gcall":"roll_2d6","args":[]}} ] },
+      { "text": [ {"t":"text","v":"Visits: "},
+        {"t":"expr","e":{"visits":"n_question"}}, {"t":"text","v":" "},
+        {"t":"expr","e":{"turnsSince":"n_question"}}, {"t":"text","v":" "},
+        {"t":"expr","e":{"turns":true}}, {"t":"text","v":" "},
+        {"t":"expr","e":{"choiceCount":{"node":"n_question","choice":"c1"}}}, {"t":"text","v":" "},
+        {"t":"expr","e":{"turnsSince":"n_never"}} ] }
+    ] },
+    { "id": "n_jump", "name": "jump", "type": "jumpVar", "var": "next_node" },
+    { "id": "n_after", "name": "after", "type": "block", "lines": [ { "text": [ {"t":"text","v":"Last: "}, {"t":"expr","e":{"var":"next_node"}} ] } ] },
+
+    { "id": "fn_card", "name": "card_reading", "type": "function", "params": [ {"name": "number"} ], "next": "fc_c" },
+    { "id": "fc_c", "name": "fc_c", "type": "condition", "else": "fc_r3", "branches": [
+      { "cond": {"bin": ">", "a": {"var": "number"}, "b": {"lit": {"int": 7}}}, "to": "fc_r1" },
+      { "cond": {"bin": ">", "a": {"var": "number"}, "b": {"lit": {"int": 3}}}, "to": "fc_r2" }
+    ] },
+    { "id": "fc_r1", "name": "fc_r1", "type": "return", "value": {"lit": {"str": "Good"}} },
+    { "id": "fc_r2", "name": "fc_r2", "type": "return", "value": {"lit": {"str": "Fair"}} },
+    { "id": "fc_r3", "name": "fc_r3", "type": "return", "value": {"lit": {"str": "Poor"}} },
+
+    { "id": "fn_sum", "name": "sum", "type": "function", "params": [ {"name": "n"} ], "next": "fs_c" },
+    { "id": "fs_c", "name": "fs_c", "type": "condition", "else": "fs_r", "branches": [
+      { "cond": {"bin": "<=", "a": {"var": "n"}, "b": {"lit": {"int": 0}}}, "to": "fs_r0" }
+    ] },
+    { "id": "fs_r0", "name": "fs_r0", "type": "return", "value": {"lit": {"int": 0}} },
+    { "id": "fs_r", "name": "fs_r", "type": "return", "value": {"bin": "+", "a": {"var": "n"},
+      "b": {"call": "fn_sum", "args": [ {"bin": "-", "a": {"var": "n"}, "b": {"lit": {"int": 1}}} ]}} }
+  ]
+}

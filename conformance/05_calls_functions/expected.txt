@@ -1,0 +1,12 @@
+LINE |Begin.
+LINE oren|Why are you out in this weather?
+CHOICES Because nobody else is.|Money.
+PICK 0
+LINE |Trust 1.
+LINE |Pack 2.
+LINE |Card: Good
+LINE |Total: 10
+LINE |Die: 9
+LINE |Visits: 1 1 1 1 -1
+LINE |Last: after
+END

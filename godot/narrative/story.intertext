@@ -1,0 +1,1503 @@
+{
+  "generator": "Intertext",
+  "kind": "project",
+  "version": 1,
+  "start": "d_storm",
+  "characters": [
+    {
+      "id": "edda",
+      "displayName": "Edda",
+      "isMain": true,
+      "color": [
+        0.55,
+        0.85,
+        0.72,
+        1.0
+      ],
+      "portrait": null
+    },
+    {
+      "id": "rook",
+      "displayName": "Rook",
+      "isMain": false,
+      "color": [
+        0.94,
+        0.72,
+        0.4,
+        1.0
+      ],
+      "portrait": null
+    }
+  ],
+  "variables": [
+    {
+      "name": "trust",
+      "value": {
+        "int": 0
+      },
+      "note": "How much Rook trusts Edda",
+      "category": "Story"
+    },
+    {
+      "name": "knows_courier",
+      "value": {
+        "bool": false
+      },
+      "note": "Edda saw the courier satchel through the window",
+      "category": "Story"
+    },
+    {
+      "name": "perception",
+      "value": {
+        "int": 3
+      },
+      "category": "Skills"
+    },
+    {
+      "name": "DC_EASY",
+      "value": {
+        "int": 7
+      },
+      "const": true,
+      "category": "Difficulty"
+    },
+    {
+      "name": "DC_MEDIUM",
+      "value": {
+        "int": 9
+      },
+      "const": true,
+      "category": "Difficulty"
+    },
+    {
+      "name": "DC_HARD",
+      "value": {
+        "int": 11
+      },
+      "const": true,
+      "category": "Difficulty"
+    },
+    {
+      "name": "success",
+      "value": {
+        "bool": false
+      },
+      "note": "Result of the last skill check",
+      "category": "Checks"
+    },
+    {
+      "name": "last_roll",
+      "value": {
+        "int": 0
+      },
+      "note": "Last 2d6 roll",
+      "category": "Checks"
+    },
+    {
+      "name": "last_total",
+      "value": {
+        "int": 0
+      },
+      "note": "Last roll + skill",
+      "category": "Checks"
+    }
+  ],
+  "lists": [
+    {
+      "name": "supplies",
+      "items": [
+        "oil",
+        "matches",
+        "rope"
+      ],
+      "initial": [
+        "oil",
+        "rope"
+      ],
+      "category": "Story"
+    }
+  ],
+  "gameFunctions": [
+    {
+      "name": "roll_2d6",
+      "params": [],
+      "returns": "int",
+      "file": "scripts/story_api.gd",
+      "mock": {
+        "kind": "range",
+        "min": 2,
+        "max": 12
+      },
+      "script": "res://scripts/story_api.gd",
+      "method": "roll_2d6"
+    }
+  ],
+  "gameEvents": [
+    {
+      "name": "play_sound",
+      "params": [
+        {
+          "name": "sound",
+          "type": "str",
+          "kind": "enum",
+          "csType": "Sound",
+          "options": [
+            "THUNDER",
+            "WAVES",
+            "GULLS"
+          ]
+        }
+      ],
+      "wait": false,
+      "file": "scripts/story_api.gd",
+      "script": "res://scripts/story_api.gd",
+      "method": "play_sound"
+    },
+    {
+      "name": "wait_seconds",
+      "params": [
+        {
+          "name": "seconds",
+          "type": "float",
+          "kind": "value",
+          "csType": "float",
+          "options": []
+        }
+      ],
+      "wait": true,
+      "file": "scripts/story_api.gd",
+      "script": "res://scripts/story_api.gd",
+      "method": "wait_seconds"
+    }
+  ],
+  "gameSignals": [
+    {
+      "name": "lamp_relit",
+      "field": "StoryApi.LAMP_RELIT",
+      "doc": "The player relit the lamp.",
+      "file": "scripts/story_api.gd"
+    },
+    {
+      "name": "storm_eased",
+      "field": "StoryApi.STORM_EASED",
+      "doc": "The storm is over; starts the \"After the storm\" scene.",
+      "file": "scripts/story_api.gd"
+    }
+  ],
+  "gameChoices": [],
+  "tagTemplates": [
+    {
+      "key": "sound",
+      "values": [
+        "storm",
+        "thunder",
+        "waves"
+      ]
+    },
+    {
+      "key": "light",
+      "values": [
+        "dim",
+        "dark",
+        "bright"
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "fn_check",
+      "name": "check",
+      "title": "Skill check (2d6 + skill)",
+      "type": "function",
+      "params": [
+        {
+          "name": "skill"
+        },
+        {
+          "name": "difficulty"
+        }
+      ],
+      "next": "fc_roll",
+      "note": "Story function used by every skill check. roll_2d6 is a game function (StoryApi.roll_2d6 in GDScript); in playtests it uses the stand-in value from the Functions tab."
+    },
+    {
+      "id": "fc_roll",
+      "name": "fc_roll",
+      "title": "Roll the dice",
+      "type": "set",
+      "ops": [
+        {
+          "target": "last_roll",
+          "op": "=",
+          "value": {
+            "gcall": "roll_2d6",
+            "args": []
+          }
+        },
+        {
+          "target": "last_total",
+          "op": "=",
+          "value": {
+            "bin": "+",
+            "a": {
+              "var": "last_roll"
+            },
+            "b": {
+              "var": "skill"
+            }
+          }
+        }
+      ],
+      "next": "fc_decide"
+    },
+    {
+      "id": "fc_decide",
+      "name": "fc_decide",
+      "title": "Critical? High enough?",
+      "type": "condition",
+      "branches": [
+        {
+          "cond": {
+            "bin": "==",
+            "a": {
+              "var": "last_roll"
+            },
+            "b": {
+              "lit": {
+                "int": 12
+              }
+            }
+          },
+          "to": "fc_yes"
+        },
+        {
+          "cond": {
+            "bin": "==",
+            "a": {
+              "var": "last_roll"
+            },
+            "b": {
+              "lit": {
+                "int": 2
+              }
+            }
+          },
+          "to": "fc_no"
+        },
+        {
+          "cond": {
+            "bin": ">=",
+            "a": {
+              "var": "last_total"
+            },
+            "b": {
+              "var": "difficulty"
+            }
+          },
+          "to": "fc_yes"
+        }
+      ],
+      "else": "fc_no"
+    },
+    {
+      "id": "fc_yes",
+      "name": "fc_yes",
+      "title": "success",
+      "type": "return",
+      "value": {
+        "lit": {
+          "bool": true
+        }
+      }
+    },
+    {
+      "id": "fc_no",
+      "name": "fc_no",
+      "title": "failure",
+      "type": "return",
+      "value": {
+        "lit": {
+          "bool": false
+        }
+      }
+    },
+    {
+      "id": "d_storm",
+      "name": "storm",
+      "title": "The storm",
+      "type": "block",
+      "lines": [
+        {
+          "speaker": {
+            "kind": "none"
+          },
+          "text": [
+            {
+              "t": "text",
+              "v": "Midnight. The storm has been throwing the sea at the lighthouse for hours."
+            }
+          ],
+          "tags": [
+            {
+              "key": "sound",
+              "value": "storm"
+            },
+            {
+              "key": "light",
+              "value": "dim"
+            }
+          ]
+        },
+        {
+          "speaker": {
+            "kind": "none"
+          },
+          "text": [
+            {
+              "t": "text",
+              "v": "Edda counts the seconds between lightning and thunder, "
+            }
+          ],
+          "tags": [],
+          "glue": true
+        },
+        {
+          "speaker": {
+            "kind": "none"
+          },
+          "text": [
+            {
+              "t": "text",
+              "v": "the way her father taught her."
+            }
+          ],
+          "tags": []
+        }
+      ],
+      "choices": [],
+      "includes": [],
+      "next": "d_thunder",
+      "params": [],
+      "note": "Start of the demo. The second line has \"join with next\", so the game shows the two as one line."
+    },
+    {
+      "id": "d_thunder",
+      "name": "d_thunder",
+      "title": "Thunder",
+      "type": "event",
+      "commands": [
+        {
+          "name": "play_sound",
+          "args": [
+            {
+              "lit": {
+                "str": "THUNDER"
+              }
+            }
+          ],
+          "wait": false
+        }
+      ],
+      "next": "d_knock",
+      "note": "Game event: the game plays the sound (StoryApi.play_sound). It does not wait, so the dialogue goes straight on."
+    },
+    {
+      "id": "d_knock",
+      "name": "d_knock",
+      "title": "A knock below",
+      "type": "block",
+      "lines": [
+        {
+          "speaker": {
+            "kind": "none"
+          },
+          "text": [
+            {
+              "t": "text",
+              "v": "Someone is pounding on the door downstairs. "
+            },
+            {
+              "t": "vary",
+              "kind": "shuffle",
+              "key": "v_knock",
+              "items": [
+                [
+                  {
+                    "t": "text",
+                    "v": "Three blows, then silence."
+                  }
+                ],
+                [
+                  {
+                    "t": "text",
+                    "v": "Fists, not a knocker."
+                  }
+                ],
+                [
+                  {
+                    "t": "text",
+                    "v": "Hard enough to shake the frame."
+                  }
+                ]
+              ]
+            }
+          ],
+          "tags": []
+        }
+      ],
+      "choices": [
+        {
+          "id": "k_look",
+          "shown": [
+            {
+              "t": "text",
+              "v": "[Perception · Medium] Look through the window first."
+            }
+          ],
+          "after": [],
+          "sticky": false,
+          "cond": null,
+          "fallback": false,
+          "to": "d_look_roll"
+        },
+        {
+          "id": "k_hide",
+          "shown": [
+            {
+              "t": "text",
+              "v": "Pretend nobody is home."
+            }
+          ],
+          "after": [],
+          "sticky": true,
+          "cond": {
+            "bin": "<",
+            "a": {
+              "visits": "d_hide"
+            },
+            "b": {
+              "lit": {
+                "int": 2
+              }
+            }
+          },
+          "fallback": false,
+          "to": "d_hide"
+        },
+        {
+          "id": "k_open",
+          "shown": [
+            {
+              "t": "text",
+              "v": "Open the door."
+            }
+          ],
+          "after": [],
+          "sticky": true,
+          "cond": null,
+          "fallback": false,
+          "to": "d_meet_rook"
+        }
+      ],
+      "includes": [],
+      "next": null,
+      "params": [],
+      "note": "Hub. The Perception choice throws the dice (once only); hiding works twice; opening the door moves on."
+    },
+    {
+      "id": "d_look_roll",
+      "name": "d_look_roll",
+      "title": "Perception check (Medium)",
+      "type": "set",
+      "ops": [
+        {
+          "target": "success",
+          "op": "=",
+          "value": {
+            "call": "fn_check",
+            "args": [
+              {
+                "var": "perception"
+              },
+              {
+                "var": "DC_MEDIUM"
+              }
+            ]
+          }
+        }
+      ],
+      "next": "d_look_result"
+    },
+    {
+      "id": "d_look_result",
+      "name": "d_look_result",
+      "title": "Perception result",
+      "type": "block",
+      "lines": [
+        {
+          "speaker": {
+            "kind": "none"
+          },
+          "text": [
+            {
+              "t": "text",
+              "v": "[PERCEPTION · Medium "
+            },
+            {
+              "t": "expr",
+              "e": {
+                "var": "DC_MEDIUM"
+              }
+            },
+            {
+              "t": "text",
+              "v": "] Roll "
+            },
+            {
+              "t": "expr",
+              "e": {
+                "var": "last_roll"
+              }
+            },
+            {
+              "t": "text",
+              "v": " + "
+            },
+            {
+              "t": "expr",
+              "e": {
+                "var": "perception"
+              }
+            },
+            {
+              "t": "text",
+              "v": " = "
+            },
+            {
+              "t": "expr",
+              "e": {
+                "var": "last_total"
+              }
+            },
+            {
+              "t": "text",
+              "v": " → "
+            },
+            {
+              "t": "cond",
+              "c": {
+                "bin": "==",
+                "a": {
+                  "var": "last_roll"
+                },
+                "b": {
+                  "lit": {
+                    "int": 12
+                  }
+                }
+              },
+              "then": [
+                {
+                  "t": "text",
+                  "v": "CRITICAL SUCCESS (double six)"
+                }
+              ],
+              "else": [
+                {
+                  "t": "cond",
+                  "c": {
+                    "bin": "==",
+                    "a": {
+                      "var": "last_roll"
+                    },
+                    "b": {
+                      "lit": {
+                        "int": 2
+                      }
+                    }
+                  },
+                  "then": [
+                    {
+                      "t": "text",
+                      "v": "CRITICAL FAILURE (double one)"
+                    }
+                  ],
+                  "else": [
+                    {
+                      "t": "cond",
+                      "c": {
+                        "var": "success"
+                      },
+                      "then": [
+                        {
+                          "t": "text",
+                          "v": "SUCCESS"
+                        }
+                      ],
+                      "else": [
+                        {
+                          "t": "text",
+                          "v": "FAILURE"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "tags": []
+        }
+      ],
+      "choices": [],
+      "includes": [],
+      "next": "d_look_pass",
+      "params": []
+    },
+    {
+      "id": "d_look_pass",
+      "name": "d_look_pass",
+      "title": "Did Perception pass?",
+      "type": "condition",
+      "branches": [
+        {
+          "cond": {
+            "var": "success"
+          },
+          "to": "d_look_ok"
+        }
+      ],
+      "else": "d_look_fail"
+    },
+    {
+      "id": "d_look_ok",
+      "name": "d_look_ok",
+      "title": "Perception: success",
+      "type": "block",
+      "lines": [
+        {
+          "speaker": {
+            "kind": "none"
+          },
+          "text": [
+            {
+              "t": "text",
+              "v": "Through the salt-crusted glass: one figure, soaked, a courier's satchel held tight against the rain."
+            }
+          ],
+          "tags": []
+        }
+      ],
+      "choices": [],
+      "includes": [],
+      "next": "d_look_learn",
+      "params": []
+    },
+    {
+      "id": "d_look_learn",
+      "name": "d_look_learn",
+      "title": "Edda knows",
+      "type": "set",
+      "ops": [
+        {
+          "target": "knows_courier",
+          "op": "=",
+          "value": {
+            "lit": {
+              "bool": true
+            }
+          }
+        }
+      ],
+      "next": "d_knock"
+    },
+    {
+      "id": "d_look_fail",
+      "name": "d_look_fail",
+      "title": "Perception: failure",
+      "type": "block",
+      "lines": [
+        {
+          "speaker": {
+            "kind": "none"
+          },
+          "text": [
+            {
+              "t": "text",
+              "v": "Rain smears the window. A shape, maybe two. You cannot tell."
+            }
+          ],
+          "tags": []
+        }
+      ],
+      "choices": [],
+      "includes": [],
+      "next": "d_knock",
+      "params": []
+    },
+    {
+      "id": "d_hide",
+      "name": "d_hide",
+      "title": "Who gives up first?",
+      "type": "random",
+      "noRepeat": true,
+      "branches": [
+        {
+          "weight": {
+            "lit": {
+              "int": 2
+            }
+          },
+          "to": "d_hide_louder"
+        },
+        {
+          "weight": {
+            "lit": {
+              "int": 1
+            }
+          },
+          "to": "d_hide_voice"
+        }
+      ],
+      "note": "Random node: twice as likely to knock louder. \"No repeat\" avoids the same reaction twice in a row."
+    },
+    {
+      "id": "d_hide_louder",
+      "name": "d_hide_louder",
+      "title": "Louder",
+      "type": "block",
+      "lines": [
+        {
+          "speaker": {
+            "kind": "none"
+          },
+          "text": [
+            {
+              "t": "text",
+              "v": "The knocking stops. Then it starts again, louder."
+            }
+          ],
+          "tags": []
+        }
+      ],
+      "choices": [],
+      "includes": [],
+      "next": "d_knock",
+      "params": []
+    },
+    {
+      "id": "d_hide_voice",
+      "name": "d_hide_voice",
+      "title": "A voice",
+      "type": "block",
+      "lines": [
+        {
+          "speaker": {
+            "kind": "char",
+            "id": "rook"
+          },
+          "text": [
+            {
+              "t": "text",
+              "v": "I can see your light! Please!"
+            }
+          ],
+          "tags": []
+        }
+      ],
+      "choices": [],
+      "includes": [],
+      "next": "d_knock",
+      "params": []
+    },
+    {
+      "id": "d_meet_rook",
+      "name": "d_meet_rook",
+      "title": "Talk to Rook",
+      "type": "call",
+      "target": "n_rook",
+      "args": [],
+      "next": "d_lamp_out",
+      "note": "Call and return: Rook's conversation runs, ends at its Return node and comes back here."
+    },
+    {
+      "id": "n_rook",
+      "name": "rook",
+      "title": "Rook",
+      "type": "block",
+      "lines": [
+        {
+          "speaker": {
+            "kind": "none"
+          },
+          "text": [
+            {
+              "t": "text",
+              "v": "A young courier stumbles in, water pouring from her coat."
+            }
+          ],
+          "tags": [
+            {
+              "key": "sound",
+              "value": "waves"
+            }
+          ]
+        },
+        {
+          "speaker": {
+            "kind": "char",
+            "id": "rook"
+          },
+          "text": [
+            {
+              "t": "vary",
+              "kind": "sequence",
+              "key": "v_rook_greet",
+              "items": [
+                [
+                  {
+                    "t": "text",
+                    "v": "Thank you. I thought the sea would have me."
+                  }
+                ],
+                [
+                  {
+                    "t": "text",
+                    "v": "Still here. Still grateful."
+                  }
+                ]
+              ]
+            }
+          ],
+          "tags": []
+        }
+      ],
+      "choices": [],
+      "includes": [],
+      "next": "d_rook_menu",
+      "params": [],
+      "note": "Conversation entry of Rook. The game can start it by name (\"rook\") at any time.",
+      "character": "rook"
+    },
+    {
+      "id": "d_rook_menu",
+      "name": "d_rook_menu",
+      "title": "Rook: what to ask?",
+      "type": "block",
+      "lines": [],
+      "choices": [
+        {
+          "id": "r_who",
+          "shown": [
+            {
+              "t": "text",
+              "v": "Who are you?"
+            }
+          ],
+          "after": [],
+          "sticky": false,
+          "cond": null,
+          "fallback": false,
+          "to": "d_rook_who"
+        },
+        {
+          "id": "r_courier",
+          "shown": [
+            {
+              "t": "text",
+              "v": "You carry letters. What is so urgent tonight?"
+            }
+          ],
+          "after": [],
+          "sticky": false,
+          "cond": {
+            "var": "knows_courier"
+          },
+          "fallback": false,
+          "to": "d_rook_courier"
+        },
+        {
+          "id": "r_rope",
+          "shown": [
+            {
+              "t": "text",
+              "v": "Hand her the spare rope to tie her boat."
+            }
+          ],
+          "after": [],
+          "sticky": false,
+          "cond": {
+            "bin": "has",
+            "a": {
+              "var": "supplies"
+            },
+            "b": {
+              "lit": {
+                "list": [
+                  "supplies.rope"
+                ]
+              }
+            }
+          },
+          "fallback": false,
+          "to": "d_rook_rope"
+        },
+        {
+          "id": "r_done",
+          "shown": [
+            {
+              "t": "text",
+              "v": "Sit by the stove. Get warm."
+            }
+          ],
+          "after": [],
+          "sticky": true,
+          "cond": null,
+          "fallback": false,
+          "to": "n_rook_return"
+        }
+      ],
+      "includes": [],
+      "next": null,
+      "params": [],
+      "note": "The courier question only shows if the Perception check passed; the rope only while it is in the supplies list."
+    },
+    {
+      "id": "d_rook_who",
+      "name": "d_rook_who",
+      "title": "Who she is",
+      "type": "block",
+      "lines": [
+        {
+          "speaker": {
+            "kind": "char",
+            "id": "rook"
+          },
+          "text": [
+            {
+              "t": "text",
+              "v": "Rook. I carry the mail between the islands. Usually in better weather."
+            }
+          ],
+          "tags": []
+        }
+      ],
+      "choices": [],
+      "includes": [],
+      "next": "d_rook_trust",
+      "params": []
+    },
+    {
+      "id": "d_rook_trust",
+      "name": "d_rook_trust",
+      "title": "Trust +1",
+      "type": "set",
+      "ops": [
+        {
+          "target": "trust",
+          "op": "+=",
+          "value": {
+            "lit": {
+              "int": 1
+            }
+          }
+        }
+      ],
+      "next": "d_rook_menu"
+    },
+    {
+      "id": "d_rook_courier",
+      "name": "d_rook_courier",
+      "title": "The letter",
+      "type": "block",
+      "lines": [
+        {
+          "speaker": {
+            "kind": "char",
+            "id": "rook"
+          },
+          "text": [
+            {
+              "t": "text",
+              "v": "A letter for the harbour master. It cannot wait for morning."
+            }
+          ],
+          "tags": []
+        },
+        {
+          "speaker": {
+            "kind": "char",
+            "id": "edda"
+          },
+          "text": [
+            {
+              "t": "text",
+              "v": "Then it will wait by my stove until the sea lets you go."
+            }
+          ],
+          "tags": []
+        }
+      ],
+      "choices": [],
+      "includes": [],
+      "next": "d_rook_trust2",
+      "params": []
+    },
+    {
+      "id": "d_rook_trust2",
+      "name": "d_rook_trust2",
+      "title": "Trust +2",
+      "type": "set",
+      "ops": [
+        {
+          "target": "trust",
+          "op": "+=",
+          "value": {
+            "lit": {
+              "int": 2
+            }
+          }
+        }
+      ],
+      "next": "d_rook_menu"
+    },
+    {
+      "id": "d_rook_rope",
+      "name": "d_rook_rope",
+      "title": "The rope",
+      "type": "block",
+      "lines": [
+        {
+          "speaker": {
+            "kind": "char",
+            "id": "rook"
+          },
+          "text": [
+            {
+              "t": "text",
+              "v": "You would give me your rope? Out here?"
+            }
+          ],
+          "tags": []
+        }
+      ],
+      "choices": [],
+      "includes": [],
+      "next": "d_rook_rope_used",
+      "params": []
+    },
+    {
+      "id": "d_rook_rope_used",
+      "name": "d_rook_rope_used",
+      "title": "Rope given, trust +1",
+      "type": "set",
+      "ops": [
+        {
+          "target": "supplies",
+          "op": "-=",
+          "value": {
+            "lit": {
+              "list": [
+                "supplies.rope"
+              ]
+            }
+          }
+        },
+        {
+          "target": "trust",
+          "op": "+=",
+          "value": {
+            "lit": {
+              "int": 1
+            }
+          }
+        }
+      ],
+      "next": "d_rook_menu"
+    },
+    {
+      "id": "n_rook_return",
+      "name": "rook_return",
+      "title": "Back to the caller",
+      "type": "return"
+    },
+    {
+      "id": "d_lamp_out",
+      "name": "d_lamp_out",
+      "title": "The lamp goes out",
+      "type": "block",
+      "lines": [
+        {
+          "speaker": {
+            "kind": "none"
+          },
+          "text": [
+            {
+              "t": "text",
+              "v": "A gust howls through the tower. Above you, the great lamp sputters and dies."
+            }
+          ],
+          "tags": [
+            {
+              "key": "light",
+              "value": "dark"
+            }
+          ]
+        },
+        {
+          "speaker": {
+            "kind": "char",
+            "id": "rook"
+          },
+          "text": [
+            {
+              "t": "text",
+              "v": "Your light! Ships will hit the rocks!"
+            }
+          ],
+          "tags": []
+        }
+      ],
+      "choices": [
+        {
+          "id": "l_oil",
+          "shown": [
+            {
+              "t": "text",
+              "v": "Climb up with the oil can."
+            }
+          ],
+          "after": [],
+          "sticky": false,
+          "cond": {
+            "bin": "has",
+            "a": {
+              "var": "supplies"
+            },
+            "b": {
+              "lit": {
+                "list": [
+                  "supplies.oil"
+                ]
+              }
+            }
+          },
+          "fallback": false,
+          "to": "d_climb"
+        },
+        {
+          "id": "l_wait",
+          "shown": [
+            {
+              "t": "text",
+              "v": "Wait for the wind to drop."
+            }
+          ],
+          "after": [],
+          "sticky": false,
+          "cond": null,
+          "fallback": false,
+          "to": "d_ending"
+        }
+      ],
+      "includes": [],
+      "next": null,
+      "params": []
+    },
+    {
+      "id": "d_climb",
+      "name": "d_climb",
+      "title": "Climb the stairs",
+      "type": "event",
+      "commands": [
+        {
+          "name": "wait_seconds",
+          "args": [
+            {
+              "lit": {
+                "float": 1.5
+              }
+            }
+          ],
+          "wait": true
+        }
+      ],
+      "next": "d_relight",
+      "note": "A game event that waits: the dialogue pauses until the game says the 1.5 seconds are over."
+    },
+    {
+      "id": "d_relight",
+      "name": "d_relight",
+      "title": "Relight the lamp",
+      "type": "waitSignal",
+      "signal": "lamp_relit",
+      "timeout": 20,
+      "next": "d_lamp_on",
+      "timeoutNext": "d_lamp_fail",
+      "note": "The game sends lamp_relit when the player relights the lamp (a small minigame, say). After 20 seconds the time-out path is taken."
+    },
+    {
+      "id": "d_lamp_on",
+      "name": "d_lamp_on",
+      "title": "The beam returns",
+      "type": "block",
+      "lines": [
+        {
+          "speaker": {
+            "kind": "none"
+          },
+          "text": [
+            {
+              "t": "text",
+              "v": "The beam swings out over the water again. Far off, a ship's horn answers."
+            }
+          ],
+          "tags": [
+            {
+              "key": "light",
+              "value": "bright"
+            }
+          ]
+        }
+      ],
+      "choices": [],
+      "includes": [],
+      "next": "d_lamp_trust",
+      "params": []
+    },
+    {
+      "id": "d_lamp_trust",
+      "name": "d_lamp_trust",
+      "title": "Trust +1",
+      "type": "set",
+      "ops": [
+        {
+          "target": "trust",
+          "op": "+=",
+          "value": {
+            "lit": {
+              "int": 1
+            }
+          }
+        }
+      ],
+      "next": "d_ending"
+    },
+    {
+      "id": "d_lamp_fail",
+      "name": "d_lamp_fail",
+      "title": "Too slow",
+      "type": "block",
+      "lines": [
+        {
+          "speaker": {
+            "kind": "none"
+          },
+          "text": [
+            {
+              "t": "text",
+              "v": "The wick will not catch. Your hands are shaking too much."
+            }
+          ],
+          "tags": []
+        }
+      ],
+      "choices": [],
+      "includes": [],
+      "next": "d_ending",
+      "params": []
+    },
+    {
+      "id": "d_ending",
+      "name": "d_ending",
+      "title": "Which ending?",
+      "type": "condition",
+      "branches": [
+        {
+          "cond": {
+            "bin": ">=",
+            "a": {
+              "var": "trust"
+            },
+            "b": {
+              "lit": {
+                "int": 3
+              }
+            }
+          },
+          "to": "d_end_dawn"
+        }
+      ],
+      "else": "d_end_alone",
+      "note": "Rook stays if she trusts Edda enough."
+    },
+    {
+      "id": "d_end_dawn",
+      "name": "d_end_dawn",
+      "title": "Ending: at dawn",
+      "type": "block",
+      "lines": [
+        {
+          "speaker": {
+            "kind": "char",
+            "id": "rook"
+          },
+          "text": [
+            {
+              "t": "text",
+              "v": "When this is over, I am bringing you the first letter of the season."
+            }
+          ],
+          "tags": []
+        },
+        {
+          "speaker": {
+            "kind": "none"
+          },
+          "text": [
+            {
+              "t": "text",
+              "v": "Dawn finds the two of you asleep by the stove. You made "
+            },
+            {
+              "t": "expr",
+              "e": {
+                "turns": true
+              }
+            },
+            {
+              "t": "text",
+              "v": " choices tonight."
+            }
+          ],
+          "tags": []
+        }
+      ],
+      "choices": [],
+      "includes": [],
+      "next": "d_end",
+      "params": []
+    },
+    {
+      "id": "d_end_alone",
+      "name": "d_end_alone",
+      "title": "Ending: alone",
+      "type": "block",
+      "lines": [
+        {
+          "speaker": {
+            "kind": "none"
+          },
+          "text": [
+            {
+              "t": "text",
+              "v": "At first light Rook is gone. A wet coin sits on the table where her satchel was."
+            }
+          ],
+          "tags": []
+        }
+      ],
+      "choices": [],
+      "includes": [],
+      "next": "d_end",
+      "params": []
+    },
+    {
+      "id": "d_end",
+      "name": "d_end",
+      "title": "End of the demo",
+      "type": "end"
+    },
+    {
+      "id": "d_after_storm",
+      "name": "after_storm",
+      "title": "After the storm",
+      "type": "block",
+      "lines": [
+        {
+          "speaker": {
+            "kind": "none"
+          },
+          "text": [
+            {
+              "t": "text",
+              "v": "The wind drops all at once. Gulls settle back onto the rocks."
+            }
+          ],
+          "tags": [
+            {
+              "key": "sound",
+              "value": "waves"
+            },
+            {
+              "key": "light",
+              "value": "bright"
+            }
+          ]
+        },
+        {
+          "speaker": {
+            "kind": "none"
+          },
+          "text": [
+            {
+              "t": "text",
+              "v": "In the supplies cupboard: "
+            },
+            {
+              "t": "expr",
+              "e": {
+                "var": "supplies"
+              }
+            },
+            {
+              "t": "text",
+              "v": "."
+            }
+          ],
+          "tags": []
+        }
+      ],
+      "choices": [],
+      "includes": [],
+      "next": "d_after_end",
+      "params": [],
+      "note": "Starts when the game sends storm_eased (queued if another conversation is running).",
+      "trigger": "storm_eased"
+    },
+    {
+      "id": "d_after_end",
+      "name": "d_after_end",
+      "title": "End",
+      "type": "end"
+    }
+  ],
+  "groups": [],
+  "notes": [],
+  "exportManifest": {
+    "files": [
+      {
+        "path": "dialogues/manifest.json",
+        "hash": "1dbe21d40c621bee"
+      },
+      {
+        "path": "dialogues/main.json",
+        "hash": "3ef7ea6821168cec"
+      },
+      {
+        "path": "dialogues/characters/rook.json",
+        "hash": "f7b2d2132f8e1052"
+      },
+      {
+        "path": "dialogues/functions.json",
+        "hash": "d7679357b0fd0fb9"
+      },
+      {
+        "path": "scripts/dialogue/generated/dialogue_vars.gd",
+        "hash": "ff692700f229dfe0"
+      }
+    ],
+    "assets": []
+  },
+  "seq": 100
+}

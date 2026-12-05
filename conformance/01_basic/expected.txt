@@ -1,0 +1,23 @@
+LINE |Who will you talk to?
+CHOICES Mira|Look at the door|Try|Leave
+PICK 1
+LINE |The door is locked.
+LINE |Who will you talk to?
+CHOICES Mira|Try|Leave
+PICK 0
+LINE mira|You're late.|sound:rain,light:warm
+CHOICES I'm sorry
+PICK 0
+LINE |You apologized.
+LINE |Who will you talk to?
+CHOICES Mira|Try|Leave
+PICK 1
+LINE |The test room.
+CHOICES Just once
+PICK 0
+LINE |The test room.
+LINE |No other option.
+LINE |Who will you talk to?
+CHOICES Mira|Try|Leave
+PICK 2
+END

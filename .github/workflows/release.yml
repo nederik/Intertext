@@ -1,0 +1,99 @@
+# Push a tag like v0.2.0 to publish a release: the Windows installer and portable zip, the Ubuntu/Debian package
+# and Linux zip, the Godot addon (with the apps inside), the Asset Store upload (without them), the demo project,
+# and SHA256SUMS.txt. Set the same version in package.json, Cargo.toml, src-tauri/tauri.conf.json and
+# godot/addons/intertext/plugin.cfg first: the addon downloads the app of its own version from the release.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+
+  windows:
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Rust and WebAssembly tools
+        shell: pwsh
+        run: |
+          rustup target add wasm32-unknown-unknown
+          cargo install wasm-bindgen-cli --version 0.2.130 --locked
+      - run: npm ci
+      - name: Build the app and the installer
+        run: npm run app:release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            target/release/intertext.exe
+            target/release/bundle/nsis/*.exe
+
+  linux:
+    needs: test
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: System packages for the app (WebKitGTK)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libxdo-dev libssl-dev patchelf
+      - name: Rust and WebAssembly tools
+        run: |
+          rustup target add wasm32-unknown-unknown
+          cargo install wasm-bindgen-cli --version 0.2.130 --locked
+      - run: npm ci
+      - name: Build the app and the .deb
+        run: npm run app:release-linux
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: |
+            target/release/intertext
+            target/release/bundle/deb/*.deb
+
+  publish:
+    needs: [windows, linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: built
+      - name: Pack the downloads
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem built/windows -Recurse -Filter "*-setup.exe" | Select-Object -First 1
+          $deb = Get-ChildItem built/linux -Recurse -Filter "*.deb" | Select-Object -First 1
+          $linux = Get-ChildItem built/linux -Recurse -Filter "intertext" -File | Select-Object -First 1
+          chmod +x $linux.FullName   # artifacts lose the executable bit; the zips keep it
+          ./tools/package-release.ps1 `
+            -WindowsExe (Get-ChildItem built/windows -Recurse -Filter "intertext.exe" | Select-Object -First 1).FullName `
+            -Installer $installer.FullName `
+            -LinuxBinary $linux.FullName `
+            -Deb $deb.FullName
+      - uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          files: release/*
+          generate_release_notes: true
+      - uses: actions/upload-artifact@v4
+        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+        with:
+          name: intertext-release
+          path: release/*

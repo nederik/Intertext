@@ -1,0 +1,23 @@
+[package]
+name = "intertext"
+version.workspace = true
+edition.workspace = true
+description = "Intertext — visual dialogue editor for Godot games"
+
+[lib]
+name = "intertext_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+serde.workspace = true
+serde_json.workspace = true
+notify = "8"
+intertext-core = { path = "../core" }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging"] }

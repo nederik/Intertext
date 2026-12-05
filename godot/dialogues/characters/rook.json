@@ -1,0 +1,295 @@
+{
+  "generator": "Intertext",
+  "schema": 1,
+  "nodes": [
+    {
+      "id": "d_rook_courier",
+      "name": "d_rook_courier",
+      "params": [],
+      "type": "block",
+      "lines": [
+        {
+          "speaker": {
+            "kind": "char",
+            "id": "rook"
+          },
+          "text": [
+            {
+              "t": "text",
+              "v": "A letter for the harbour master. It cannot wait for morning."
+            }
+          ],
+          "tags": []
+        },
+        {
+          "speaker": {
+            "kind": "char",
+            "id": "edda"
+          },
+          "text": [
+            {
+              "t": "text",
+              "v": "Then it will wait by my stove until the sea lets you go."
+            }
+          ],
+          "tags": []
+        }
+      ],
+      "choices": [],
+      "includes": [],
+      "next": "d_rook_trust2"
+    },
+    {
+      "id": "d_rook_menu",
+      "name": "d_rook_menu",
+      "params": [],
+      "type": "block",
+      "lines": [],
+      "choices": [
+        {
+          "id": "r_who",
+          "shown": [
+            {
+              "t": "text",
+              "v": "Who are you?"
+            }
+          ],
+          "after": [],
+          "sticky": false,
+          "cond": null,
+          "fallback": false,
+          "to": "d_rook_who"
+        },
+        {
+          "id": "r_courier",
+          "shown": [
+            {
+              "t": "text",
+              "v": "You carry letters. What is so urgent tonight?"
+            }
+          ],
+          "after": [],
+          "sticky": false,
+          "cond": {
+            "var": "knows_courier"
+          },
+          "fallback": false,
+          "to": "d_rook_courier"
+        },
+        {
+          "id": "r_rope",
+          "shown": [
+            {
+              "t": "text",
+              "v": "Hand her the spare rope to tie her boat."
+            }
+          ],
+          "after": [],
+          "sticky": false,
+          "cond": {
+            "bin": "has",
+            "a": {
+              "var": "supplies"
+            },
+            "b": {
+              "lit": {
+                "list": [
+                  "supplies.rope"
+                ]
+              }
+            }
+          },
+          "fallback": false,
+          "to": "d_rook_rope"
+        },
+        {
+          "id": "r_done",
+          "shown": [
+            {
+              "t": "text",
+              "v": "Sit by the stove. Get warm."
+            }
+          ],
+          "after": [],
+          "sticky": true,
+          "cond": null,
+          "fallback": false,
+          "to": "n_rook_return"
+        }
+      ],
+      "includes": [],
+      "next": null
+    },
+    {
+      "id": "d_rook_rope",
+      "name": "d_rook_rope",
+      "params": [],
+      "type": "block",
+      "lines": [
+        {
+          "speaker": {
+            "kind": "char",
+            "id": "rook"
+          },
+          "text": [
+            {
+              "t": "text",
+              "v": "You would give me your rope? Out here?"
+            }
+          ],
+          "tags": []
+        }
+      ],
+      "choices": [],
+      "includes": [],
+      "next": "d_rook_rope_used"
+    },
+    {
+      "id": "d_rook_rope_used",
+      "name": "d_rook_rope_used",
+      "next": "d_rook_menu",
+      "type": "set",
+      "ops": [
+        {
+          "target": "supplies",
+          "op": "-=",
+          "value": {
+            "lit": {
+              "list": [
+                "supplies.rope"
+              ]
+            }
+          }
+        },
+        {
+          "target": "trust",
+          "op": "+=",
+          "value": {
+            "lit": {
+              "int": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "d_rook_trust",
+      "name": "d_rook_trust",
+      "next": "d_rook_menu",
+      "type": "set",
+      "ops": [
+        {
+          "target": "trust",
+          "op": "+=",
+          "value": {
+            "lit": {
+              "int": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "d_rook_trust2",
+      "name": "d_rook_trust2",
+      "next": "d_rook_menu",
+      "type": "set",
+      "ops": [
+        {
+          "target": "trust",
+          "op": "+=",
+          "value": {
+            "lit": {
+              "int": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "d_rook_who",
+      "name": "d_rook_who",
+      "params": [],
+      "type": "block",
+      "lines": [
+        {
+          "speaker": {
+            "kind": "char",
+            "id": "rook"
+          },
+          "text": [
+            {
+              "t": "text",
+              "v": "Rook. I carry the mail between the islands. Usually in better weather."
+            }
+          ],
+          "tags": []
+        }
+      ],
+      "choices": [],
+      "includes": [],
+      "next": "d_rook_trust"
+    },
+    {
+      "id": "n_rook",
+      "name": "rook",
+      "params": [],
+      "type": "block",
+      "lines": [
+        {
+          "speaker": {
+            "kind": "none"
+          },
+          "text": [
+            {
+              "t": "text",
+              "v": "A young courier stumbles in, water pouring from her coat."
+            }
+          ],
+          "tags": [
+            {
+              "key": "sound",
+              "value": "waves"
+            }
+          ]
+        },
+        {
+          "speaker": {
+            "kind": "char",
+            "id": "rook"
+          },
+          "text": [
+            {
+              "t": "vary",
+              "kind": "sequence",
+              "key": "v_rook_greet",
+              "items": [
+                [
+                  {
+                    "t": "text",
+                    "v": "Thank you. I thought the sea would have me."
+                  }
+                ],
+                [
+                  {
+                    "t": "text",
+                    "v": "Still here. Still grateful."
+                  }
+                ]
+              ]
+            }
+          ],
+          "tags": []
+        }
+      ],
+      "choices": [],
+      "includes": [],
+      "next": "d_rook_menu"
+    },
+    {
+      "id": "n_rook_return",
+      "name": "rook_return",
+      "type": "return"
+    }
+  ]
+}

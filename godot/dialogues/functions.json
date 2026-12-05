@@ -1,0 +1,117 @@
+{
+  "generator": "Intertext",
+  "schema": 1,
+  "nodes": [
+    {
+      "id": "fc_decide",
+      "name": "fc_decide",
+      "else": "fc_no",
+      "type": "condition",
+      "branches": [
+        {
+          "cond": {
+            "bin": "==",
+            "a": {
+              "var": "last_roll"
+            },
+            "b": {
+              "lit": {
+                "int": 12
+              }
+            }
+          },
+          "to": "fc_yes"
+        },
+        {
+          "cond": {
+            "bin": "==",
+            "a": {
+              "var": "last_roll"
+            },
+            "b": {
+              "lit": {
+                "int": 2
+              }
+            }
+          },
+          "to": "fc_no"
+        },
+        {
+          "cond": {
+            "bin": ">=",
+            "a": {
+              "var": "last_total"
+            },
+            "b": {
+              "var": "difficulty"
+            }
+          },
+          "to": "fc_yes"
+        }
+      ]
+    },
+    {
+      "id": "fc_no",
+      "name": "fc_no",
+      "value": {
+        "lit": {
+          "bool": false
+        }
+      },
+      "type": "return"
+    },
+    {
+      "id": "fc_roll",
+      "name": "fc_roll",
+      "next": "fc_decide",
+      "type": "set",
+      "ops": [
+        {
+          "target": "last_roll",
+          "op": "=",
+          "value": {
+            "gcall": "roll_2d6",
+            "args": []
+          }
+        },
+        {
+          "target": "last_total",
+          "op": "=",
+          "value": {
+            "bin": "+",
+            "a": {
+              "var": "last_roll"
+            },
+            "b": {
+              "var": "skill"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fc_yes",
+      "name": "fc_yes",
+      "value": {
+        "lit": {
+          "bool": true
+        }
+      },
+      "type": "return"
+    },
+    {
+      "id": "fn_check",
+      "name": "check",
+      "next": "fc_roll",
+      "type": "function",
+      "params": [
+        {
+          "name": "skill"
+        },
+        {
+          "name": "difficulty"
+        }
+      ]
+    }
+  ]
+}

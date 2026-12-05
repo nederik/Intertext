@@ -1,0 +1,17 @@
+LINE |Room.
+CHOICES Look at the table.|Look out the window.|Go out.
+PICK 1
+LINE |Rain.
+LINE |Room.
+CHOICES Look at the table.|Look out the window.|Go out.
+PICK 0
+LINE |The table is empty.
+LINE |Room.
+CHOICES Look out the window.|Go out.
+PICK 0
+LINE |Rain.
+LINE |Room.
+CHOICES Look out the window.|Go out.
+PICK 1
+LINE |Outside.
+END

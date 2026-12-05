@@ -1,0 +1,28 @@
+{
+  "manifest": { "generator": "Intertext", "schema": 1, "start": "start",
+    "variables": [], "lists": [], "gameFunctions": [],
+    "signals": [ "door_opened", "item_picked" ],
+    "triggers": [ { "signal": "door_opened", "node": "n_door" } ],
+    "files": [] },
+  "nodes": [
+    { "id": "n_start", "name": "start", "type": "block", "next": "n_w1",
+      "lines": [ { "text": [ {"t":"text","v":"Waiting "} ], "glue": true } ] },
+    { "id": "n_w1", "name": "w1", "type": "waitSignal", "signal": "item_picked", "timeout": 2.5, "next": "n_got", "timeoutNext": "n_late" },
+    { "id": "n_got", "name": "got", "type": "block", "next": "n_w2",
+      "lines": [ { "text": [ {"t":"text","v":"got it, doors "}, {"t":"expr","e":{"signalCount":"door_opened"}}, {"t":"text","v":"."} ] } ] },
+    { "id": "n_late", "name": "late", "type": "block", "next": "n_w2",
+      "lines": [ { "text": [ {"t":"text","v":"too late."} ] } ] },
+    { "id": "n_w2", "name": "w2", "type": "waitSignal", "signal": "door_opened", "next": "n_check", "timeoutNext": "n_late2" },
+    { "id": "n_late2", "name": "late2", "type": "block", "next": "n_check",
+      "lines": [ { "text": [ {"t":"text","v":"Timed out without a timer."} ] } ] },
+    { "id": "n_check", "name": "check", "type": "condition", "else": "n_few", "branches": [
+      { "cond": {"bin": ">=", "a": {"signalCount": "door_opened"}, "b": {"lit": {"int": 2}}}, "to": "n_many" }
+    ] },
+    { "id": "n_many", "name": "many", "type": "block", "next": null,
+      "lines": [ { "text": [ {"t":"text","v":"Doors: "}, {"t":"expr","e":{"signalCount":"door_opened"}}, {"t":"text","v":", items: "}, {"t":"expr","e":{"signalCount":"item_picked"}}, {"t":"text","v":", other: "}, {"t":"expr","e":{"signalCount":"nothing"}} ] } ] },
+    { "id": "n_few", "name": "few", "type": "block", "next": null,
+      "lines": [ { "text": [ {"t":"text","v":"Few doors."} ] } ] },
+    { "id": "n_door", "name": "door", "type": "block", "next": null,
+      "lines": [ { "text": [ {"t":"text","v":"The door scene."} ] } ] }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "manifest": { "generator": "Intertext", "schema": 1, "start": "n_a",
+    "variables": [
+      { "name": "trust", "value": {"int": 0} },
+      { "name": "fatigue", "value": {"float": 0.5} },
+      { "name": "alias", "value": {"str": "Mira"} },
+      { "name": "door", "value": {"bool": true} },
+      { "name": "DIFFICULTY", "value": {"int": 8}, "const": true }
+    ],
+    "lists": [], "gameFunctions": [], "files": [] },
+  "nodes": [
+    { "id": "n_a", "name": "a", "type": "set", "next": "n_b", "ops": [
+      { "target": "trust", "op": "+=", "value": {"lit": {"int": 2}} },
+      { "target": "trust", "op": "*=", "value": {"lit": {"int": 3}} },
+      { "target": "fatigue", "op": "=", "value": {"bin": "+", "a": {"var": "fatigue"}, "b": {"lit": {"float": 0.25}}} },
+      { "target": "DIFFICULTY", "op": "=", "value": {"lit": {"int": 99}} },
+      { "target": "alias", "op": "=", "value": {"bin": "+", "a": {"bin": "+", "a": {"var": "alias"}, "b": {"lit": {"str": " "}}}, "b": {"var": "trust"}} }
+    ] },
+    { "id": "n_b", "name": "b", "type": "block", "next": "n_c", "lines": [
+      { "text": [ {"t":"text","v":"Trust: "}, {"t":"expr","e":{"var":"trust"}}, {"t":"text","v":", fatigue "}, {"t":"expr","e":{"var":"fatigue"}}, {"t":"text","v":", difficulty "}, {"t":"expr","e":{"var":"DIFFICULTY"}} ] },
+      { "text": [ {"t":"expr","e":{"var":"alias"}} ] },
+      { "text": [ {"t":"cond","c":{"var":"door"},"then":[{"t":"text","v":"Door locked"}],"else":[{"t":"text","v":"Door open"}]} ] },
+      { "text": [
+        {"t":"expr","e":{"bin":"/","a":{"lit":{"int":7}},"b":{"lit":{"int":2}}}}, {"t":"text","v":" "},
+        {"t":"expr","e":{"bin":"/","a":{"lit":{"float":7.0}},"b":{"lit":{"int":2}}}}, {"t":"text","v":" "},
+        {"t":"expr","e":{"bin":"%","a":{"lit":{"int":-7}},"b":{"lit":{"int":3}}}}, {"t":"text","v":" "},
+        {"t":"expr","e":{"bin":"/","a":{"lit":{"int":1}},"b":{"lit":{"int":0}}}}, {"t":"text","v":" "},
+        {"t":"expr","e":{"bin":">","a":{"lit":{"int":3}},"b":{"lit":{"float":2.5}}}}, {"t":"text","v":" "},
+        {"t":"expr","e":{"bin":"+","a":{"lit":{"float":0.1}},"b":{"lit":{"float":0.2}}}}, {"t":"text","v":" "},
+        {"t":"expr","e":{"fn":"float","args":[{"lit":{"int":4}}]}}, {"t":"text","v":" "},
+        {"t":"expr","e":{"lit":{"float":1e21}}}, {"t":"text","v":" "},
+        {"t":"expr","e":{"lit":{"float":0.0000001}}}, {"t":"text","v":" "},
+        {"t":"expr","e":{"un":"not","a":{"var":"door"}}}
+      ] }
+    ] },
+    { "id": "n_c", "name": "c", "type": "condition", "else": "n_lo", "branches": [
+      { "cond": {"bin": ">=", "a": {"var": "trust"}, "b": {"var": "DIFFICULTY"}}, "to": "n_hi" },
+      { "cond": {"bin": ">", "a": {"var": "trust"}, "b": {"lit": {"int": 0}}}, "to": "n_mid" }
+    ] },
+    { "id": "n_mid", "name": "mid", "type": "block", "next": "n_sw", "lines": [ { "text": [ {"t":"text","v":"Medium trust."} ] } ] },
+    { "id": "n_sw", "name": "sw", "type": "switch", "value": {"var": "trust"}, "default": "n_x", "cases": [
+      { "match": {"lit": {"int": 5}}, "to": "n_x" },
+      { "match": {"lit": {"float": 6.0}}, "to": "n_six" }
+    ] },
+    { "id": "n_six", "name": "six", "type": "block", "next": null, "lines": [ { "text": [ {"t":"text","v":"Six."} ] } ] },
+    { "id": "n_hi", "name": "hi", "type": "block", "lines": [ { "text": [ {"t":"text","v":"High"} ] } ] },
+    { "id": "n_lo", "name": "lo", "type": "block", "lines": [ { "text": [ {"t":"text","v":"Low"} ] } ] },
+    { "id": "n_x", "name": "x", "type": "block", "lines": [ { "text": [ {"t":"text","v":"Wrong"} ] } ] }
+  ]
+}

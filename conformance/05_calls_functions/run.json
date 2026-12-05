@@ -1,0 +1,1 @@
+{ "seed": 1, "start": "start", "picks": [0], "gameFunctions": { "roll_2d6": {"int": 9} } }

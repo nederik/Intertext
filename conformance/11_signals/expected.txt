@@ -1,0 +1,21 @@
+START start
+LINE |Waiting
+WAIT item_picked|2.5
+SIGNAL door_opened
+WAIT item_picked|2.5
+SIGNAL item_picked
+LINE |got it, doors 1.
+WAIT door_opened|
+SIGNAL door_opened
+LINE |Doors: 2, items: 1, other: 0
+END
+START start
+LINE |Waiting
+WAIT item_picked|2.5
+TIMEOUT
+LINE |too late.
+WAIT door_opened|
+TIMEOUT
+LINE |Timed out without a timer.
+LINE |Doors: 2, items: 1, other: 0
+END

@@ -1,0 +1,28 @@
+{
+  "manifest": { "generator": "Intertext", "schema": 1, "start": "n_g1",
+    "variables": [ { "name": "storming", "value": {"bool": false} } ],
+    "lists": [], "gameFunctions": [], "files": [] },
+  "nodes": [
+    { "id": "n_g1", "name": "g1", "type": "block", "next": "n_g2",
+      "lines": [ { "text": [ {"t":"text","v":"One "} ], "glue": true } ] },
+    { "id": "n_g2", "name": "g2", "type": "block", "next": "n_v",
+      "lines": [ { "text": [ {"t":"text","v":"two."} ] } ] },
+    { "id": "n_v", "name": "v", "type": "block",
+      "lines": [
+        { "speaker": {"kind":"char","id":"mira"}, "text": [ {"t":"vary","kind":"sequence","key":"v1","items":[
+            [{"t":"text","v":"Welcome."}], [{"t":"text","v":"You again?"}], [{"t":"text","v":"You don't even knock anymore."}] ]} ] },
+        { "text": [ {"t":"vary","kind":"cycle","key":"v2","items":[ [{"t":"text","v":"A"}], [{"t":"text","v":"B"}] ]} ] },
+        { "text": [ {"t":"vary","kind":"once","key":"v3","items":[ [{"t":"text","v":"First time."}] ]} ] },
+        { "text": [ {"t":"text","v":"Card: "}, {"t":"vary","kind":"shuffle","key":"v4","items":[
+            [{"t":"text","v":"Hearts"}], [{"t":"text","v":"Spades"}], [{"t":"text","v":"Diamonds"}], [{"t":"text","v":"Clubs"}] ]} ] },
+        { "text": [ {"t":"text","v":"It is 23:00. Rain "} ], "glue": true, "tags": [ {"key":"sound","value":"rain"} ] },
+        { "text": [ {"t":"cond","c":{"var":"storming"},"then":[{"t":"text","v":"hammers the windows."}],"else":[{"t":"text","v":"taps the glass."}]} ],
+          "tags": [ {"key":"light","value":"warm"} ] },
+        { "text": [ {"t":"text","v":"die: "}, {"t":"expr","e":{"fn":"random","args":[{"lit":{"int":1}},{"lit":{"int":6}}]}} ] }
+      ],
+      "choices": [
+        { "id": "c1", "shown": [ {"t":"text","v":"Again"} ], "sticky": true, "to": "@back" },
+        { "id": "c2", "shown": [ {"t":"text","v":"Finish"} ], "sticky": true, "to": null }
+      ] }
+  ]
+}

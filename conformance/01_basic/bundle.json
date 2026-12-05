@@ -1,0 +1,24 @@
+{
+  "manifest": { "generator": "Intertext", "schema": 1, "start": "hub", "variables": [], "lists": [], "gameFunctions": [], "files": [] },
+  "nodes": [
+    { "id": "n_hub", "name": "hub", "type": "block",
+      "lines": [ { "speaker": {"kind":"none"}, "text": [ {"t":"text","v":"Who will you talk to?"} ] } ],
+      "choices": [
+        { "id": "c1", "shown": [ {"t":"text","v":"Mira"} ], "sticky": true, "to": "n_bas" },
+        { "id": "c2", "shown": [ {"t":"text","v":"Look at the door"} ], "after": [ {"t":"text","v":"The door is locked."} ], "sticky": false, "to": "@back" },
+        { "id": "c4", "shown": [ {"t":"text","v":"Try"} ], "sticky": true, "to": "n_fb" },
+        { "id": "c3", "shown": [ {"t":"text","v":"Leave"} ], "sticky": true, "to": "n_end" }
+      ] },
+    { "id": "n_bas", "name": "mira", "type": "block",
+      "lines": [ { "speaker": {"kind":"char","id":"mira"}, "text": [ {"t":"text","v":"You're late."} ],
+                   "tags": [ {"key":"sound","value":"rain"}, {"key":"light","value":"warm"} ] } ],
+      "choices": [ { "id": "c1", "shown": [ {"t":"text","v":"I'm sorry"} ], "after": [ {"t":"text","v":"You apologized."} ], "to": "n_hub" } ] },
+    { "id": "n_fb", "name": "test", "type": "block",
+      "lines": [ { "text": [ {"t":"text","v":"The test room."} ] } ],
+      "choices": [
+        { "id": "c1", "shown": [ {"t":"text","v":"Just once"} ], "to": "@back" },
+        { "id": "c2", "fallback": true, "sticky": true, "after": [ {"t":"text","v":"No other option."} ], "to": "n_hub" }
+      ] },
+    { "id": "n_end", "name": "finish", "type": "end" }
+  ]
+}

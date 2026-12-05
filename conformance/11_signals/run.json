@@ -1,0 +1,4 @@
+{ "seed": 1, "runs": [
+  { "start": "start", "signals": ["door_opened", "item_picked", "door_opened"] },
+  { "start": "start", "signals": ["timeout", "timeout"] }
+] }

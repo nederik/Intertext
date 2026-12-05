@@ -1,0 +1,13 @@
+[package]
+name = "intertext-wasm"
+version.workspace = true
+edition.workspace = true
+description = "intertext-core's editing rules for the Intertext window, as WebAssembly"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+intertext-core = { path = "../core" }
+serde_json.workspace = true
+wasm-bindgen = "=0.2.130"

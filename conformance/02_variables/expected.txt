@@ -1,0 +1,7 @@
+LINE |Trust: 6, fatigue 0.75, difficulty 8
+LINE |Mira 6
+LINE |Door locked
+LINE |3 3.5 -1 0 true 0.30000000000000004 4 1000000000000000000000 0.0000001 false
+LINE |Medium trust.
+LINE |Six.
+END

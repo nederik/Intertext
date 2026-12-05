@@ -1,0 +1,10 @@
+node_modules/
+dist/
+target/
+src-tauri/gen/
+*.intertext-tmp
+*.tsbuildinfo
+src/core-wasm/pkg/
+release/
+tests/csharp-conformance/bin/
+tests/csharp-conformance/obj/

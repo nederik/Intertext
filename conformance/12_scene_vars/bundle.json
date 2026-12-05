@@ -1,0 +1,24 @@
+{
+  "manifest": { "generator": "Intertext", "schema": 1, "start": "shop",
+    "variables": [
+      { "name": "gold", "value": {"int": 10} },
+      { "name": "haggles", "value": {"int": 0}, "scene": "n_shop" },
+      { "name": "mood", "value": {"str": "calm"}, "scene": "n_shop" }
+    ],
+    "lists": [], "gameFunctions": [], "files": [] },
+  "nodes": [
+    { "id": "n_shop", "name": "shop", "type": "block",
+      "lines": [ { "text": [ {"t":"text","v":"Shop: gold "}, {"t":"expr","e":{"var":"gold"}}, {"t":"text","v":", haggles "}, {"t":"expr","e":{"var":"haggles"}}, {"t":"text","v":", "}, {"t":"expr","e":{"var":"mood"}} ] } ],
+      "choices": [
+        { "id": "c1", "shown": [ {"t":"text","v":"Haggle"} ], "sticky": true, "to": "n_haggle" },
+        { "id": "c2", "shown": [ {"t":"text","v":"Leave"} ], "sticky": true, "to": null }
+      ] },
+    { "id": "n_haggle", "name": "haggle", "type": "set", "next": "n_shop", "ops": [
+      { "target": "haggles", "op": "+=", "value": {"lit": {"int": 1}} },
+      { "target": "gold", "op": "-=", "value": {"lit": {"int": 1}} },
+      { "target": "mood", "op": "=", "value": {"lit": {"str": "annoyed"}} }
+    ] },
+    { "id": "n_side", "name": "side", "type": "block", "next": null,
+      "lines": [ { "text": [ {"t":"text","v":"Side: gold "}, {"t":"expr","e":{"var":"gold"}} ] } ] }
+  ]
+}

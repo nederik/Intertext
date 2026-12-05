@@ -1,0 +1,7 @@
+{
+  "manifest": { "generator": "Intertext", "schema": 1, "start": "n_loop",
+    "variables": [ { "name": "counter", "value": {"int": 0} } ], "lists": [], "gameFunctions": [], "files": [] },
+  "nodes": [
+    { "id": "n_loop", "name": "loop", "type": "set", "next": "n_loop", "ops": [ { "target": "counter", "op": "+=", "value": {"lit": {"int": 1}} } ] }
+  ]
+}

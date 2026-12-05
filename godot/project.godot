@@ -1,0 +1,23 @@
+; Demo project for Intertext, and the home of the Intertext addon (addons/intertext).
+; Open this folder in Godot, or in the Intertext app (the folder that contains this file).
+
+config_version=5
+
+[application]
+
+config/name="Intertext Demo - Lighthouse"
+run/main_scene="res://demo/main.tscn"
+config/features=PackedStringArray("4.4")
+
+[autoload]
+
+Dialogue="*res://addons/intertext/runtime/dialogue.gd"
+
+[display]
+
+window/size/viewport_width=1100
+window/size/viewport_height=700
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/intertext/plugin.cfg")

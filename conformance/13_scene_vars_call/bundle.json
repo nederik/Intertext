@@ -1,0 +1,28 @@
+{
+  "manifest": { "generator": "Intertext", "schema": 1, "start": "hub",
+    "variables": [
+      { "name": "total", "value": {"int": 0} },
+      { "name": "asked", "value": {"int": 0}, "scene": "n_talk" }
+    ],
+    "lists": [], "gameFunctions": [], "files": [] },
+  "nodes": [
+    { "id": "n_hub", "name": "hub", "type": "block",
+      "lines": [ { "text": [ {"t":"text","v":"Hub, total "}, {"t":"expr","e":{"var":"total"}} ] } ],
+      "choices": [
+        { "id": "c1", "shown": [ {"t":"text","v":"Talk"} ], "sticky": true, "to": "n_call" },
+        { "id": "c2", "shown": [ {"t":"text","v":"Leave"} ], "sticky": true, "to": null }
+      ] },
+    { "id": "n_call", "name": "call", "type": "call", "target": "n_talk", "args": [], "next": "n_hub" },
+    { "id": "n_talk", "name": "talk", "type": "block",
+      "lines": [ { "text": [ {"t":"text","v":"Asked "}, {"t":"expr","e":{"var":"asked"}} ] } ],
+      "choices": [
+        { "id": "c1", "shown": [ {"t":"text","v":"Ask"} ], "sticky": true, "to": "n_ask" },
+        { "id": "c2", "shown": [ {"t":"text","v":"Bye"} ], "sticky": true, "to": "n_ret" }
+      ] },
+    { "id": "n_ask", "name": "ask", "type": "set", "next": "n_talk", "ops": [
+      { "target": "asked", "op": "+=", "value": {"lit": {"int": 1}} },
+      { "target": "total", "op": "+=", "value": {"lit": {"int": 1}} }
+    ] },
+    { "id": "n_ret", "name": "ret", "type": "return" }
+  ]
+}

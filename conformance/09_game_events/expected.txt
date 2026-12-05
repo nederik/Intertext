@@ -1,0 +1,12 @@
+LINE |Rain falls
+EVENT play_sound|res://assets/audio/rain.ogg
+EVENT wait_seconds|1.5|wait
+RESUME
+EVENT shake|Light
+LINE |After 2.
+CHOICES Again|Stop
+PICK 0
+EVENT note|3|wait
+RESUME
+LINE |Done, 1 visit.
+END

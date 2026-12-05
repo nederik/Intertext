@@ -1,0 +1,129 @@
+{
+  "generator": "Intertext",
+  "schema": 1,
+  "start": "d_storm",
+  "variables": [
+    {
+      "name": "trust",
+      "value": {
+        "int": 0
+      }
+    },
+    {
+      "name": "knows_courier",
+      "value": {
+        "bool": false
+      }
+    },
+    {
+      "name": "perception",
+      "value": {
+        "int": 3
+      }
+    },
+    {
+      "name": "DC_EASY",
+      "value": {
+        "int": 7
+      },
+      "const": true
+    },
+    {
+      "name": "DC_MEDIUM",
+      "value": {
+        "int": 9
+      },
+      "const": true
+    },
+    {
+      "name": "DC_HARD",
+      "value": {
+        "int": 11
+      },
+      "const": true
+    },
+    {
+      "name": "success",
+      "value": {
+        "bool": false
+      }
+    },
+    {
+      "name": "last_roll",
+      "value": {
+        "int": 0
+      }
+    },
+    {
+      "name": "last_total",
+      "value": {
+        "int": 0
+      }
+    }
+  ],
+  "lists": [
+    {
+      "name": "supplies",
+      "items": [
+        "oil",
+        "matches",
+        "rope"
+      ],
+      "initial": [
+        "oil",
+        "rope"
+      ]
+    }
+  ],
+  "gameFunctions": [
+    {
+      "name": "roll_2d6",
+      "params": [],
+      "returns": "int",
+      "script": "res://scripts/story_api.gd",
+      "method": "roll_2d6"
+    }
+  ],
+  "gameEvents": [
+    {
+      "name": "play_sound",
+      "params": [
+        {
+          "name": "sound",
+          "type": "str",
+          "enum": "Sound"
+        }
+      ],
+      "wait": false,
+      "script": "res://scripts/story_api.gd",
+      "method": "play_sound"
+    },
+    {
+      "name": "wait_seconds",
+      "params": [
+        {
+          "name": "seconds",
+          "type": "float"
+        }
+      ],
+      "wait": true,
+      "script": "res://scripts/story_api.gd",
+      "method": "wait_seconds"
+    }
+  ],
+  "signals": [
+    "lamp_relit",
+    "storm_eased"
+  ],
+  "triggers": [
+    {
+      "signal": "storm_eased",
+      "node": "d_after_storm"
+    }
+  ],
+  "files": [
+    "main.json",
+    "characters/rook.json",
+    "functions.json"
+  ]
+}

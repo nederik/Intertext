@@ -1,0 +1,39 @@
+{
+  "manifest": { "generator": "Intertext", "schema": 1, "start": "n_a", "variables": [],
+    "lists": [
+      { "name": "weather", "items": ["clear", "rainy", "storm"], "initial": ["rainy"] },
+      { "name": "bag", "items": ["key", "lantern", "map", "ticket"], "initial": ["ticket", "map"] }
+    ],
+    "gameFunctions": [], "files": [] },
+  "nodes": [
+    { "id": "n_a", "name": "a", "type": "block", "next": "n_set", "lines": [
+      { "text": [ {"t":"text","v":"Bag: "}, {"t":"expr","e":{"var":"bag"}} ] },
+      { "text": [
+        {"t":"expr","e":{"fn":"count","args":[{"var":"bag"}]}}, {"t":"text","v":" "},
+        {"t":"expr","e":{"bin":"has","a":{"var":"bag"},"b":{"lit":{"list":["bag.map"]}}}}, {"t":"text","v":" "},
+        {"t":"expr","e":{"bin":"hasnt","a":{"var":"bag"},"b":{"lit":{"list":["bag.key"]}}}}
+      ] }
+    ] },
+    { "id": "n_set", "name": "set", "type": "set", "next": "n_b", "ops": [
+      { "target": "bag", "op": "+=", "value": {"lit": {"list": ["bag.key", "bag.lantern"]}} },
+      { "target": "bag", "op": "-=", "value": {"lit": {"list": ["bag.map"]}} },
+      { "target": "weather", "op": "=", "value": {"fn": "next", "args": [{"var": "weather"}]} }
+    ] },
+    { "id": "n_b", "name": "b", "type": "block", "lines": [
+      { "text": [ {"t":"expr","e":{"var":"bag"}} ] },
+      { "text": [
+        {"t":"expr","e":{"fn":"min","args":[{"var":"bag"}]}}, {"t":"text","v":" "},
+        {"t":"expr","e":{"fn":"max","args":[{"var":"bag"}]}}, {"t":"text","v":" "},
+        {"t":"expr","e":{"var":"weather"}}, {"t":"text","v":" "},
+        {"t":"expr","e":{"fn":"prev","args":[{"var":"weather"}]}}
+      ] },
+      { "text": [ {"t":"expr","e":{"fn":"all","args":[{"var":"weather"}]}} ] },
+      { "text": [
+        {"t":"expr","e":{"bin":"==","a":{"var":"weather"},"b":{"lit":{"list":["weather.storm"]}}}}, {"t":"text","v":" "},
+        {"t":"expr","e":{"bin":">","a":{"var":"weather"},"b":{"lit":{"list":["weather.clear"]}}}}, {"t":"text","v":" "},
+        {"t":"expr","e":{"fn":"next","args":[{"lit":{"list":["weather.storm"]}}]}}, {"t":"text","v":" "},
+        {"t":"expr","e":{"bin":"+","a":{"lit":{"str":"List: "}},"b":{"var":"bag"}}}
+      ] }
+    ] }
+  ]
+}
